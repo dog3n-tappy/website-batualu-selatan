@@ -3,6 +3,13 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.4] - 2026-12-09
+--------------------------------------------------------------------------------
+- Diperbarui (Validasi Formulir Layanan Mandiri):
+  * Field "Unggah Berkas KTP/KK (PDF/JPG)" (#berkasPendukung) pada index.html
+    dan initAdministrationService() di js/app.js dijadikan wajib (required)
+    untuk mengirim permohonan surat.
+
 [v1.5.3] - 2026-12-09
 --------------------------------------------------------------------------------
 - Ditambahkan (Seksi Galeri Foto Besar antara Berita & Profil Lembang):

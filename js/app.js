@@ -443,7 +443,13 @@ function initAdministrationService() {
       const maxBytes = (cfg.MAX_UPLOAD_MB || 5) * 1024 * 1024;
       const selectedFile = fileInput && fileInput.files.length > 0 ? fileInput.files[0] : null;
 
-      if (selectedFile && selectedFile.size > maxBytes) {
+      if (!selectedFile) {
+        alert('Mohon unggah berkas persyaratan KTP/KK (PDF/JPG/PNG) terlebih dahulu.');
+        if (fileInput) fileInput.focus();
+        return;
+      }
+
+      if (selectedFile.size > maxBytes) {
         alert(`Ukuran berkas maksimal ${cfg.MAX_UPLOAD_MB || 5} MB.`);
         return;
       }
