@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Berita | Pemerintah Lembang Batualu Selatan</title>
+  <meta name="description" content="Baca berita resmi dan informasi kegiatan Pemerintah Lembang Batualu Selatan, Kecamatan Sangalla Selatan, Kabupaten Tana Toraja.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7',
+              400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
+              800: '#065f46', 900: '#064e3b', 950: '#022c22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-600 selection:text-white">
+
+  <!-- HEADER NAVIGASI -->
+  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <a href="index.html" class="flex items-center gap-3.5 group">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-800 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform duration-200">
+            <i class="fas fa-landmark text-xl"></i>
+          </div>
+          <div>
+            <span class="block text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400">Pemerintah Lembang</span>
+            <span class="block text-lg font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">Batualu Selatan</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400">Kec. Sangalla Selatan, Tana Toraja</span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center space-x-1">
+          <a href="index.html#beranda" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Beranda</a>
+          <a href="index.html#profil" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Profil Desa</a>
+          <a href="index.html#layanan" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Layanan Mandiri</a>
+          <a href="berita.html" class="px-3 py-2 text-sm font-semibold rounded-lg text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-slate-800 transition">Berita</a>
+          <a href="galeri.html" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Galeri</a>
+          <a href="index.html#apbd" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">APBD</a>
+          <a href="index.html#pengaduan" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Pengaduan</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button id="themeToggleBtn" aria-label="Ganti Tema" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:ring-2 hover:ring-emerald-500 transition duration-150">
+            <i id="themeIcon" class="fas fa-moon text-slate-600 text-base"></i>
+          </button>
+          <a href="index.html#layanan" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/30 transition-all duration-200">
+            <i class="fas fa-file-signature"></i>
+            <span>Urus Surat</span>
+          </a>
+          <button id="mobileMenuBtn" aria-label="Buka Menu" class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 focus:outline-none">
+            <i class="fas fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobileNav" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-6 space-y-2 shadow-lg">
+      <a href="index.html#beranda" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-home w-6 text-emerald-600"></i> Beranda</a>
+      <a href="index.html#profil" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-info-circle w-6 text-emerald-600"></i> Profil Desa</a>
+      <a href="index.html#layanan" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-file-alt w-6 text-emerald-600"></i> Layanan Mandiri</a>
+      <a href="berita.html" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-slate-800"><i class="fas fa-newspaper w-6 text-emerald-600"></i> Berita Lembang</a>
+      <a href="galeri.html" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-images w-6 text-emerald-600"></i> Galeri Kegiatan</a>
+      <a href="index.html#apbd" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-chart-pie w-6 text-emerald-600"></i> Transparansi APBD</a>
+      <a href="index.html#pengaduan" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-bullhorn w-6 text-emerald-600"></i> Pusat Pengaduan Warga</a>
+    </div>
+  </header>
+
+  <main class="flex-grow py-10 md:py-14 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-6 flex flex-wrap items-center gap-2">
+      <a href="index.html" class="hover:text-emerald-600 transition">Beranda</a>
+      <span>/</span>
+      <a href="berita.html" class="hover:text-emerald-600 transition">Berita</a>
+      <span>/</span>
+      <span id="breadcrumbTitle" class="text-slate-700 dark:text-slate-200 font-semibold truncate max-w-xs sm:max-w-md">Memuat artikel...</span>
+    </nav>
+
+    <!-- Konten Artikel -->
+    <article id="articleContainer" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-lg overflow-hidden">
+      <div class="p-10 text-center text-slate-400 text-sm">
+        <i class="fas fa-spinner fa-spin mr-2"></i> Memuat isi berita...
+      </div>
+    </article>
+
+    <!-- Berita Terkait -->
+    <section id="relatedSection" class="mt-12 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Berita Lembang Lainnya</h2>
+        <a href="berita.html" class="text-xs font-bold text-emerald-600 hover:underline">Lihat Semua &rarr;</a>
+      </div>
+      <div id="relatedGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-slate-800 text-sm">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg">
+              <i class="fas fa-landmark"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white leading-tight">Lembang Batualu Selatan</h4>
+              <p class="text-xs text-emerald-400">Tana Toraja, Sulawesi Selatan</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed font-light">
+            Portal digital resmi Pemerintah Lembang Batualu Selatan untuk mewujudkan pelayanan publik mandiri, berkeadilan, dan transparan.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-sm uppercase tracking-wider mb-4 border-l-2 border-emerald-500 pl-3">Navigasi Utama</h4>
+          <ul class="space-y-2 text-xs">
+            <li><a href="index.html#beranda" class="hover:text-emerald-400 transition">Beranda Utama</a></li>
+            <li><a href="index.html#profil" class="hover:text-emerald-400 transition">Sejarah &amp; Visi Misi Desa</a></li>
+            <li><a href="index.html#layanan" class="hover:text-emerald-400 transition">Layanan Pengajuan Surat</a></li>
+            <li><a href="berita.html" class="hover:text-emerald-400 transition">Berita &amp; Informasi</a></li>
+            <li><a href="galeri.html" class="hover:text-emerald-400 transition">Galeri Kegiatan</a></li>
+            <li><a href="index.html#apbd" class="hover:text-emerald-400 transition">Transparansi Dana Desa (APBD)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-sm uppercase tracking-wider mb-4 border-l-2 border-emerald-500 pl-3">Kontak &amp; Layanan</h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li class="flex items-start gap-2.5"><i class="fas fa-map-marker-alt text-emerald-400 mt-1"></i><span>Jl. Poros Batualu, Kec. Sangalla Selatan, Kab. Tana Toraja, Sulsel 91881</span></li>
+            <li class="flex items-center gap-2.5"><i class="fas fa-envelope text-emerald-400"></i><span>batualuselatan@tanatorajakab.go.id</span></li>
+            <li class="flex items-center gap-2.5"><i class="fab fa-whatsapp text-emerald-400"></i><a href="https://wa.me/6282254325707" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">+62 822-5432-5707</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-sm uppercase tracking-wider mb-4 border-l-2 border-emerald-500 pl-3">Lembang Digital</h4>
+          <p class="text-xs text-slate-400">Artikel resmi Pemerintah Lembang Batualu Selatan.</p>
+        </div>
+      </div>
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <p>&copy; 2026 Pemerintah Lembang Batualu Selatan, Tana Toraja. Hak Cipta Dilindungi.</p>
+        <p class="text-slate-400">Dibuat oleh <span class="font-semibold text-slate-200">Donny Tappy</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/media-api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('slug') || '';
+      const container = document.getElementById('articleContainer');
+      const breadcrumbTitle = document.getElementById('breadcrumbTitle');
+      const relatedSection = document.getElementById('relatedSection');
+      const relatedGrid = document.getElementById('relatedGrid');
+
+      if (!slug) {
+        breadcrumbTitle.textContent = 'Artikel Tidak Ditemukan';
+        container.innerHTML = `
+          <div class="p-12 text-center space-y-4">
+            <i class="fas fa-newspaper text-4xl text-slate-300"></i>
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white">Artikel Tidak Ditemukan</h1>
+            <p class="text-sm text-slate-500">Parameter berita tidak ditemukan. Silakan kembali ke daftar berita.</p>
+            <a href="berita.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Kembali ke Berita</a>
+          </div>
+        `;
+        return;
+      }
+
+      const result = await window.LembangMediaAPI.fetchBeritaDetail(slug);
+      const article = result.article;
+
+      if (!article) {
+        breadcrumbTitle.textContent = 'Artikel Tidak Ditemukan';
+        container.innerHTML = `
+          <div class="p-12 text-center space-y-4">
+            <i class="fas fa-search text-4xl text-slate-300"></i>
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white">Berita Tidak Ditemukan</h1>
+            <p class="text-sm text-slate-500">Maaf, artikel yang Anda cari tidak tersedia atau telah dipindahkan.</p>
+            <a href="berita.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Lihat Semua Berita</a>
+          </div>
+        `;
+        return;
+      }
+
+      // Perbarui SEO <title> dan <meta name="description"> secara dinamis
+      const cfg = window.LembangMediaAPI.getConfig();
+      document.title = `${article.judul} | ${cfg.LEMBANG_NAME}`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && article.ringkasan) {
+        metaDesc.setAttribute('content', article.ringkasan);
+      }
+
+      breadcrumbTitle.textContent = article.judul;
+
+      const paragraphs = String(article.konten || article.ringkasan || '')
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p) => `<p class="leading-relaxed">${escapeHtml(p)}</p>`)
+        .join('');
+
+      const currentUrl = encodeURIComponent(window.location.href);
+      const shareText = encodeURIComponent(`${article.judul} - ${cfg.LEMBANG_NAME}`);
+
+      container.innerHTML = `
+        <div class="h-64 sm:h-96 overflow-hidden bg-slate-200 dark:bg-slate-700 relative">
+          <img src="${escapeHtml(article.imageUrl || 'assets/images/hero-panorama.jpg')}" alt="${escapeHtml(article.judul)}" class="w-full h-full object-cover">
+          <span class="absolute top-4 left-4 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">${escapeHtml(article.kategori || 'Berita')}</span>
+        </div>
+        <div class="p-6 sm:p-10">
+          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mb-4">
+            <span><i class="far fa-calendar-alt text-emerald-600 mr-1.5"></i>${escapeHtml(article.tanggal || '')}</span>
+            <span><i class="far fa-user text-emerald-600 mr-1.5"></i>${escapeHtml(article.penulis || 'Humas Lembang')}</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug mb-6">${escapeHtml(article.judul)}</h1>
+          <div class="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-200">
+            ${paragraphs}
+          </div>
+          <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+            <a href="berita.html" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-600 hover:underline">
+              <i class="fas fa-arrow-left"></i> Kembali ke Daftar Berita
+            </a>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Bagikan:</span>
+              <a href="https://wa.me/?text=${shareText}%20${currentUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const related = result.related || [];
+      if (related.length > 0) {
+        relatedSection.classList.remove('hidden');
+        relatedGrid.innerHTML = related.map((item) => `
+          <a href="detail-berita.html?slug=${encodeURIComponent(item.slug)}" class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition flex flex-col">
+            <img src="${escapeHtml(item.imageUrl || 'assets/images/hero-panorama.jpg')}" alt="${escapeHtml(item.judul)}" class="h-36 w-full object-cover" loading="lazy">
+            <div class="p-4">
+              <span class="text-[10px] font-bold uppercase text-emerald-600">${escapeHtml(item.kategori || 'Berita')}</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white mt-1 line-clamp-2">${escapeHtml(item.judul)}</h3>
+            </div>
+          </a>
+        `).join('');
+      }
+    });
+  </script>
+</body>
+</html>

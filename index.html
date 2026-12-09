@@ -69,8 +69,10 @@
           <a href="#profil" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Profil Desa</a>
           <a href="#data-lembang" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Data Lembang</a>
           <a href="#layanan" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Layanan Mandiri</a>
-          <a href="#apbd" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">APBD Lembang</a>
-          <a href="#pengaduan" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Pengaduan Warga</a>
+          <a href="berita.html" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Berita</a>
+          <a href="galeri.html" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Galeri</a>
+          <a href="#apbd" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">APBD</a>
+          <a href="#pengaduan" class="px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition">Pengaduan</a>
         </nav>
 
         <!-- Right Side: Dark Mode Toggle & Quick CTA -->
@@ -98,6 +100,8 @@
       <a href="#profil" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-info-circle w-6 text-emerald-600"></i> Profil Desa</a>
       <a href="#data-lembang" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-chart-bar w-6 text-emerald-600"></i> Data Profil 2026</a>
       <a href="#layanan" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-file-alt w-6 text-emerald-600"></i> Layanan Mandiri</a>
+      <a href="berita.html" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-newspaper w-6 text-emerald-600"></i> Berita Lembang</a>
+      <a href="galeri.html" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-images w-6 text-emerald-600"></i> Galeri Kegiatan</a>
       <a href="#apbd" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-chart-pie w-6 text-emerald-600"></i> Transparansi APBD</a>
       <a href="#pengaduan" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-600"><i class="fas fa-bullhorn w-6 text-emerald-600"></i> Pusat Pengaduan Warga</a>
     </div>
@@ -298,18 +302,23 @@
          WARTA BERITA TERBARU & AGENDA DESA
          ====================================================================== -->
     <section class="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
         <div>
           <span class="text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-widest">Kabar & Informasi</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Berita Terbaru & Agenda Lembang</h2>
         </div>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 md:mt-0 max-w-md">Ikuti perkembangan program pembangunan, kegiatan sosial, dan agenda kemasyarakatan di Batualu Selatan.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <a href="berita.html" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+            <span>Lihat Semua Berita</span>
+            <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        <!-- Kolom Berita Utama (8 Cols) -->
-        <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Kolom Berita Utama (8 Cols - Diisi dinamis oleh js/app.js) -->
+        <div id="homeBeritaGrid" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
           
           <!-- Berita 1 -->
           <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col">
@@ -1164,6 +1173,9 @@
               <textarea id="keperluanSurat" rows="3" placeholder="Contoh: Pengajuan pinjaman KUR Bank / Kelengkapan berkas pernikahan / Beasiswa kuliah" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"></textarea>
             </div>
 
+            <!-- Status Pengiriman Server -->
+            <div id="letterSubmitStatus" class="hidden p-3.5 rounded-xl border text-xs font-medium"></div>
+
             <!-- Tombol Kirim -->
             <button type="submit" class="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition duration-200 flex items-center justify-center gap-2">
               <i class="fas fa-file-check text-base"></i>
@@ -1407,6 +1419,8 @@
             <li><a href="#profil" class="hover:text-emerald-400 transition">Sejarah &amp; Visi Misi Desa</a></li>
             <li><a href="#data-lembang" class="hover:text-emerald-400 transition">Data Sosial Budaya 2026</a></li>
             <li><a href="#layanan" class="hover:text-emerald-400 transition">Layanan Pengajuan Surat</a></li>
+            <li><a href="berita.html" class="hover:text-emerald-400 transition">Berita &amp; Informasi</a></li>
+            <li><a href="galeri.html" class="hover:text-emerald-400 transition">Galeri Kegiatan</a></li>
             <li><a href="#apbd" class="hover:text-emerald-400 transition">Transparansi Dana Desa (APBD)</a></li>
             <li><a href="#pengaduan" class="hover:text-emerald-400 transition">Pengaduan &amp; Aspirasi Warga</a></li>
           </ul>
@@ -1462,7 +1476,9 @@
     </div>
   </footer>
 
-  <!-- Script Aplikasi -->
+  <!-- Konfigurasi & Script Aplikasi -->
+  <script src="js/config.js"></script>
+  <script src="js/media-api.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

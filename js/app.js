@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initApbdChart();
   initSmoothScroll();
   initHeroCarousel();
+  initHomeBeritaSection();
 });
 
 function escapeHtml(value) {
@@ -379,14 +380,43 @@ function initLetterDirectory() {
   });
 }
 
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const base64 = result.includes(',') ? result.split(',')[1] : result;
+      resolve({
+        name: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        base64
+      });
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file lampiran.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function generateRegistrationNumber() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const rand = Math.floor(100 + Math.random() * 900);
+  return `REG-${y}${m}${d}-${rand}`;
+}
+
 function initAdministrationService() {
   const letterForm = document.getElementById('letterRequestForm');
   const letterModal = document.getElementById('letterModal');
   const closeModalBtn = document.getElementById('closeLetterModalBtn');
   const printLetterBtn = document.getElementById('printLetterBtn');
+  const submitBtn = letterForm ? letterForm.querySelector('button[type="submit"]') : null;
+  const statusBanner = document.getElementById('letterSubmitStatus');
 
   if (letterForm) {
-    letterForm.addEventListener('submit', (e) => {
+    letterForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const nama = document.getElementById('namaLengkap').value.trim();
@@ -408,19 +438,102 @@ function initAdministrationService() {
         return;
       }
 
-      generateLetterPreview({
-        nama,
-        nik,
-        whatsapp,
-        jenisSurat,
-        dusun,
-        keperluan: keperluan || 'Keperluan administrasi kependudukan pemohon.',
-        berkasName: fileInput.files.length > 0 ? fileInput.files[0].name : 'KTP/KK Terverifikasi Digital'
-      });
+      const cfg = window.LEMBANG_CONFIG || {};
+      const maxBytes = (cfg.MAX_UPLOAD_MB || 5) * 1024 * 1024;
+      const selectedFile = fileInput && fileInput.files.length > 0 ? fileInput.files[0] : null;
 
-      if (letterModal) {
-        letterModal.classList.remove('hidden');
-        letterModal.classList.add('flex');
+      if (selectedFile && selectedFile.size > maxBytes) {
+        alert(`Ukuran berkas maksimal ${cfg.MAX_UPLOAD_MB || 5} MB.`);
+        return;
+      }
+
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin text-base"></i><span>Mengirim Berkas &amp; Menyimpan Data...</span>';
+      }
+
+      const noRegistrasi = generateRegistrationNumber();
+      const letterInfo = LETTER_TYPES[jenisSurat] || { judul: jenisSurat };
+      let filePayload = null;
+
+      try {
+        if (selectedFile) {
+          filePayload = await readFileAsBase64(selectedFile);
+        }
+
+        let serverStatus = 'local';
+        let serverMessage = 'Pratinjau surat dibuat (mode lokal — endpoint GAS belum diisi di js/config.js).';
+
+        if (cfg.GAS_WEBAPP_URL) {
+          const payload = {
+            lembangId: cfg.LEMBANG_ID || 'batualu-selatan',
+            lembangName: cfg.LEMBANG_NAME || 'Lembang Batualu Selatan',
+            noRegistrasi,
+            nik,
+            nama,
+            whatsapp,
+            dusun,
+            jenisSurat,
+            judulSurat: letterInfo.judul,
+            keperluan: keperluan || 'Keperluan administrasi kependudukan pemohon.',
+            file: filePayload
+          };
+
+          const response = await fetch(cfg.GAS_WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Gagal menyimpan permohonan ke server.');
+          }
+
+          serverStatus = 'saved';
+          serverMessage = `Permohonan tersimpan di sistem Lembang Digital dengan No. Registrasi ${result.noRegistrasi || noRegistrasi}.`;
+        }
+
+        if (statusBanner) {
+          statusBanner.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+          if (serverStatus === 'saved') {
+            statusBanner.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+          } else {
+            statusBanner.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+          }
+          statusBanner.textContent = serverMessage;
+        }
+
+        generateLetterPreview({
+          nama,
+          nik,
+          whatsapp,
+          jenisSurat,
+          dusun,
+          noRegistrasi,
+          keperluan: keperluan || 'Keperluan administrasi kependudukan pemohon.',
+          berkasName: selectedFile ? selectedFile.name : 'KTP/KK Terverifikasi Digital'
+        });
+
+        if (letterModal) {
+          letterModal.classList.remove('hidden');
+          letterModal.classList.add('flex');
+        }
+      } catch (err) {
+        console.error('Error pengajuan surat:', err);
+        if (statusBanner) {
+          statusBanner.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+          statusBanner.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+          statusBanner.textContent = `Gagal mengirim ke server: ${err.message}. Silakan coba lagi atau hubungi perangkat lembang.`;
+        } else {
+          alert(`Gagal mengirim permohonan: ${err.message}`);
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
       }
     });
   }
@@ -863,4 +976,56 @@ function initHeroCarousel() {
 
   showSlide(0);
   startAutoSlide();
+}
+
+/* ==========================================================================
+   8. BERITA TERBARU DI HALAMAN UTAMA (DINAMIS DARI GAS / FALLBACK)
+   ========================================================================== */
+async function initHomeBeritaSection() {
+  const container = document.getElementById('homeBeritaGrid');
+  if (!container || !window.LembangMediaAPI) return;
+
+  const result = await window.LembangMediaAPI.fetchBeritaList();
+  const articles = (result.items || []).slice(0, 2);
+
+  if (articles.length === 0) {
+    container.innerHTML = `
+      <div class="md:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-700 text-sm text-slate-500">
+        Belum ada berita terbaru yang dipublikasikan.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = articles.map((item) => {
+    const slugUrl = `detail-berita.html?slug=${encodeURIComponent(item.slug)}`;
+    const imgSrc = item.imageUrl || 'assets/images/hero-panorama.jpg';
+    const badgeColor = item.kategori && item.kategori.toLowerCase().includes('ekonomi')
+      ? 'bg-amber-600'
+      : 'bg-emerald-600';
+
+    return `
+      <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col">
+        <a href="${slugUrl}" class="h-48 overflow-hidden relative block">
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.judul)}" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy">
+          <span class="absolute top-3 left-3 ${badgeColor} text-white text-[11px] font-bold px-2.5 py-1 rounded-md">${escapeHtml(item.kategori || 'Berita')}</span>
+        </a>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-2"><i class="far fa-calendar-alt mr-1"></i> ${escapeHtml(item.tanggal || '')}</p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white hover:text-emerald-600 transition">
+              <a href="${slugUrl}">${escapeHtml(item.judul)}</a>
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 line-clamp-2">
+              ${escapeHtml(item.ringkasan || '')}
+            </p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Oleh: ${escapeHtml(item.penulis || 'Humas Lembang')}</span>
+            <a href="${slugUrl}" class="text-emerald-600 font-semibold hover:underline">Selengkapnya &rarr;</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
 }
