@@ -3,6 +3,38 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.1] - 2026-12-09
+--------------------------------------------------------------------------------
+- Diperbarui (Identitas Visual & Logo Resmi Pemkab Tana Toraja):
+  * Menambahkan logo resmi Pemerintah Kabupaten Tana Toraja
+    (assets/images/logo-tana-toraja.png).
+  * Mengintegrasikan logo pada header navbar, footer, dan favicon di seluruh
+    halaman (index.html, galeri.html, berita.html, detail-berita.html).
+  * Memperbarui kop surat resmi pada pratinjau/cetak surat di js/app.js agar
+    menampilkan lambang resmi Kabupaten Tana Toraja.
+  * Commit & push: c4094c6 (main).
+
+[v1.5.0] - 2026-12-09
+--------------------------------------------------------------------------------
+- Ditambahkan (Backend Google Apps Script & Konfigurasi Terpusat):
+  * Membuat backend/Code.gs (doPost & doGet) untuk manajemen folder otomatis
+    Lembang Digital / [Nama Lembang] / (01_Persuratan Restricted, 02_Galeri &
+    03_Berita Public View).
+  * Membuat js/config.js (LEMBANG_ID, LEMBANG_NAME, GAS_WEBAPP_URL,
+    WHATSAPP_ADMIN) serta js/media-api.js sebagai modul API + fallback lokal.
+  * Mengintegrasikan formulir Layanan Administrasi Surat Digital dengan Google
+    Drive (upload Base64 ke hierarki [NIK] - [Nama] / [Jenis Surat]) dan Google
+    Sheet Master Monitoring_Persuratan_Lembang_Batualu_Selatan lengkap dengan
+    dropdown Status_Progress dan rumus Link_Notif_WA.
+- Ditambahkan (Halaman Galeri & Berita Dinamis):
+  * Membuat galeri.html (filter kategori dinamis, lightbox preview, dan URL
+    gambar https://lh3.googleusercontent.com/d/{FILE_ID}).
+  * Membuat berita.html (pencarian & filter kategori) dan detail-berita.html
+    (pembacaan artikel ?slug=... + pembaruan <title> & <meta description> SEO).
+  * Menghubungkan bagian Berita Terbaru di index.html dengan data dinamis
+    serta memperbarui menu navigasi desktop, mobile, dan footer.
+  * Commit & push: c611a31 (main).
+
 [v1.4.3] - 2026-11-26
 --------------------------------------------------------------------------------
 - Diperbarui (Hero Section):
