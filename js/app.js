@@ -580,8 +580,8 @@ function generateLetterPreview(data) {
   previewContainer.innerHTML = `
     <div class="border-b-4 border-double border-slate-900 pb-3 mb-6 text-center text-slate-900">
       <div class="flex items-center justify-center gap-4 mb-2">
-        <div class="w-16 h-16 rounded-full bg-emerald-800 text-white flex items-center justify-center font-bold text-2xl shadow-inner">
-          <i class="fas fa-landmark"></i>
+        <div class="w-16 h-16 flex items-center justify-center shrink-0">
+          <img src="assets/images/logo-tana-toraja.png" alt="Logo Kabupaten Tana Toraja" class="w-full h-full object-contain">
         </div>
         <div>
           <h4 class="text-xs uppercase tracking-widest font-semibold text-slate-700">Pemerintah Kabupaten Tana Toraja</h4>
