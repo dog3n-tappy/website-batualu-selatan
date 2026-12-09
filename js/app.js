@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initApbdChart();
   initSmoothScroll();
   initHeroCarousel();
+  initGalleryShowcaseCarousel();
   initHomeBeritaSection();
 });
 
@@ -1079,4 +1080,172 @@ async function initHomeBeritaSection() {
       </article>
     `;
   }).join('');
+}
+
+/* ==========================================================================
+   9. CAROUSEL GALERI BESAR ANTARA BERITA & PROFIL (02_Galeri DRIVE + FALLBACK)
+   ========================================================================== */
+async function initGalleryShowcaseCarousel() {
+  const slidesContainer = document.getElementById('galeriShowcaseSlides');
+  const dotsContainer = document.getElementById('galeriShowcaseDots');
+  const prevBtn = document.getElementById('galeriPrevBtn');
+  const nextBtn = document.getElementById('galeriNextBtn');
+  const toggleBtn = document.getElementById('toggleGaleriShowcaseBtn');
+  const toggleIcon = document.getElementById('toggleGaleriShowcaseIcon');
+  const toggleText = document.getElementById('toggleGaleriShowcaseText');
+  const slideBadge = document.getElementById('galeriShowcaseBadge');
+  const slideTitle = document.getElementById('galeriShowcaseTitle');
+  const slideDesc = document.getElementById('galeriShowcaseDesc');
+  const slideCounter = document.getElementById('galeriShowcaseCounter');
+
+  if (!slidesContainer) return;
+
+  let slides = document.querySelectorAll('.galeri-showcase-slide');
+  let dots = document.querySelectorAll('.galeri-dot');
+  if (slides.length === 0) return;
+
+  let slidesMeta = [
+    {
+      badge: 'Alam & Budaya',
+      title: 'Panorama Alam & Persawahan Batualu Selatan',
+      desc: 'Pemandangan hamparan hijau perbukitan, kabut pagi, dan persawahan warga Lembang Batualu Selatan.'
+    },
+    {
+      badge: 'Pembangunan',
+      title: 'Pembangunan & Peningkatan Jalan Lembang',
+      desc: 'Pengerjaan peningkatan akses jalan poros dusun untuk memperlancar mobilitas hasil pertanian warga.'
+    },
+    {
+      badge: 'Sosial & Kesejahteraan',
+      title: 'Penyaluran Bantuan Pangan Masyarakat',
+      desc: 'Kepala Lembang bersama perangkat menyalurkan bantuan pangan beras dan minyak goreng kepada warga penerima manfaat.'
+    }
+  ];
+
+  let currentIndex = 0;
+  let isPlaying = true;
+  let intervalId = null;
+
+  function showSlide(index) {
+    if (slides.length === 0) return;
+    currentIndex = (index + slides.length) % slides.length;
+
+    slides.forEach((img, idx) => {
+      img.classList.toggle('opacity-100', idx === currentIndex);
+      img.classList.toggle('opacity-0', idx !== currentIndex);
+    });
+
+    dots.forEach((dot, idx) => {
+      if (idx === currentIndex) {
+        dot.className = 'galeri-dot w-6 h-2 rounded-full bg-emerald-400 transition-all';
+      } else {
+        dot.className = 'galeri-dot w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all';
+      }
+    });
+
+    const meta = slidesMeta[currentIndex] || slidesMeta[0];
+    if (slideBadge) {
+      slideBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> ${escapeHtml(meta.badge)}`;
+    }
+    if (slideTitle) slideTitle.textContent = meta.title;
+    if (slideDesc) slideDesc.textContent = meta.desc;
+    if (slideCounter) slideCounter.textContent = `${currentIndex + 1}/${slides.length}`;
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    intervalId = setInterval(() => {
+      showSlide(currentIndex + 1);
+    }, 5000);
+  }
+
+  function stopAutoSlide() {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  }
+
+  function bindDotEvents() {
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const targetIdx = Number(dot.getAttribute('data-slide'));
+        if (!Number.isNaN(targetIdx)) {
+          showSlide(targetIdx);
+          if (isPlaying) startAutoSlide();
+        }
+      });
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      showSlide(currentIndex - 1);
+      if (isPlaying) startAutoSlide();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      showSlide(currentIndex + 1);
+      if (isPlaying) startAutoSlide();
+    });
+  }
+
+  bindDotEvents();
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopAutoSlide();
+        isPlaying = false;
+        if (toggleIcon) toggleIcon.className = 'fas fa-play text-[11px] text-emerald-400';
+        if (toggleText) toggleText.textContent = 'Putar Slide';
+      } else {
+        isPlaying = true;
+        startAutoSlide();
+        if (toggleIcon) toggleIcon.className = 'fas fa-pause text-[11px] text-emerald-400';
+        if (toggleText) toggleText.textContent = 'Jeda Slide';
+      }
+    });
+  }
+
+  showSlide(0);
+  startAutoSlide();
+
+  // Ambil foto dari folder 02_Galeri Google Drive; jika kosong atau gagal, pertahankan 3 foto lokal bawaan
+  if (window.LembangMediaAPI) {
+    const galeriResult = await window.LembangMediaAPI.fetchGaleri();
+    const drivePhotos = (galeriResult.source === 'gas' && Array.isArray(galeriResult.items))
+      ? galeriResult.items.slice(0, 10)
+      : [];
+
+    if (drivePhotos.length > 0 && dotsContainer) {
+      slidesContainer.querySelectorAll('.galeri-showcase-slide').forEach(el => el.remove());
+      const anchorNode = slidesContainer.firstChild;
+
+      drivePhotos.forEach((item, idx) => {
+        const img = document.createElement('img');
+        img.src = item.imageUrl;
+        img.alt = item.title || 'Dokumentasi Galeri Lembang';
+        img.className = `galeri-showcase-slide absolute inset-0 w-full h-full object-cover ${idx === 0 ? 'opacity-100' : 'opacity-0'} transition-opacity duration-700`;
+        slidesContainer.insertBefore(img, anchorNode);
+      });
+
+      dotsContainer.innerHTML = drivePhotos.map((_, idx) => `
+        <button type="button" data-slide="${idx}" aria-label="Slide ${idx + 1}" class="galeri-dot ${idx === 0 ? 'w-6 h-2 bg-emerald-400' : 'w-2 h-2 bg-white/40 hover:bg-white/70'} rounded-full transition-all"></button>
+      `).join('');
+
+      slidesMeta = drivePhotos.map(item => ({
+        badge: item.category || 'Galeri Lembang',
+        title: item.title || 'Dokumentasi Kegiatan Lembang',
+        desc: item.description || 'Dokumentasi resmi kegiatan Pemerintah Lembang Batualu Selatan.'
+      }));
+
+      slides = document.querySelectorAll('.galeri-showcase-slide');
+      dots = document.querySelectorAll('.galeri-dot');
+      bindDotEvents();
+      showSlide(0);
+    }
+  }
 }

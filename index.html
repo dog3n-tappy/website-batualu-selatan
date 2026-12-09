@@ -424,6 +424,68 @@
     </section>
 
     <!-- ======================================================================
+         GALERI FOTO BESAR (TERHUBUNG DENGAN FOLDER 02_Galeri GOOGLE DRIVE)
+         ====================================================================== -->
+    <section id="galeri-showcase" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 dark:border-slate-800">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-widest">Dokumentasi Kegiatan</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Galeri Foto Lembang</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Potret pembangunan, alam, dan kegiatan kemasyarakatan di Lembang Batualu Selatan.</p>
+        </div>
+        <a href="galeri.html" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0">
+          <span>Lihat Semua Galeri</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="relative rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl">
+        <div id="galeriShowcaseSlides" class="relative h-[340px] sm:h-[440px] lg:h-[540px] w-full overflow-hidden">
+          <!-- Slide Fallback Lokal Bawaan (Otomatis diganti jika 02_Galeri Drive memiliki foto) -->
+          <img src="assets/images/hero-panorama.jpg" alt="Panorama Lembang Batualu Selatan" class="galeri-showcase-slide absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-700">
+          <img src="assets/images/hero-pembangunan.jpg" alt="Peningkatan Infrastruktur Jalan" class="galeri-showcase-slide absolute inset-0 w-full h-full object-cover object-[center_25%] opacity-0 transition-opacity duration-700">
+          <img src="assets/images/hero-bantuan.webp" alt="Penyaluran Bantuan Masyarakat" class="galeri-showcase-slide absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-0 transition-opacity duration-700">
+
+          <!-- Tombol Navigasi Prev / Next -->
+          <button id="galeriPrevBtn" type="button" aria-label="Foto Galeri Sebelumnya" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-950/65 hover:bg-emerald-600 text-white flex items-center justify-center border border-white/20 backdrop-blur-sm transition shadow-lg">
+            <i class="fas fa-chevron-left text-sm"></i>
+          </button>
+          <button id="galeriNextBtn" type="button" aria-label="Foto Galeri Berikutnya" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-950/65 hover:bg-emerald-600 text-white flex items-center justify-center border border-white/20 backdrop-blur-sm transition shadow-lg">
+            <i class="fas fa-chevron-right text-sm"></i>
+          </button>
+
+          <!-- Overlay Keterangan Bawah -->
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent flex items-end p-6 sm:p-10 z-10 pointer-events-none">
+            <div class="max-w-3xl">
+              <span id="galeriShowcaseBadge" class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600/90 backdrop-blur-sm text-white text-[11px] font-bold uppercase rounded-md tracking-wider mb-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                Alam &amp; Budaya
+              </span>
+              <h3 id="galeriShowcaseTitle" class="text-white font-extrabold text-xl sm:text-2xl lg:text-3xl leading-snug">Panorama Alam &amp; Persawahan Batualu Selatan</h3>
+              <p id="galeriShowcaseDesc" class="text-slate-200 text-xs sm:text-sm mt-1.5 line-clamp-2">Pemandangan hamparan hijau perbukitan, kabut pagi, dan persawahan warga Lembang Batualu Selatan.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Kontrol Bawah -->
+        <div class="bg-slate-950/95 px-5 sm:px-8 py-3.5 flex items-center justify-between border-t border-slate-800 text-xs text-slate-300">
+          <button id="toggleGaleriShowcaseBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-medium flex items-center gap-2 transition">
+            <i id="toggleGaleriShowcaseIcon" class="fas fa-pause text-[11px] text-emerald-400"></i>
+            <span id="toggleGaleriShowcaseText">Jeda Slide</span>
+          </button>
+          <div class="flex items-center gap-3">
+            <div id="galeriShowcaseDots" class="flex items-center gap-1.5">
+              <button type="button" data-slide="0" aria-label="Slide 1" class="galeri-dot w-6 h-2 rounded-full bg-emerald-400 transition-all"></button>
+              <button type="button" data-slide="1" aria-label="Slide 2" class="galeri-dot w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+              <button type="button" data-slide="2" aria-label="Slide 3" class="galeri-dot w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+            </div>
+            <span id="galeriShowcaseCounter" class="text-xs text-emerald-300 font-mono font-semibold">1/3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
          SEKSI 2: PROFIL DESA (SEJARAH, VISI-MISI, & STRUKTUR PEMERINTAHAN)
          ====================================================================== -->
     <section id="profil" class="py-16 md:py-24 bg-slate-100/70 dark:bg-slate-950/50 border-y border-slate-200 dark:border-slate-800">

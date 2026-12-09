@@ -3,6 +3,17 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.3] - 2026-12-09
+--------------------------------------------------------------------------------
+- Ditambahkan (Seksi Galeri Foto Besar antara Berita & Profil Lembang):
+  * Menambahkan seksi #galeri-showcase berukuran besar di index.html tepat
+    di antara seksi Berita Terbaru & Agenda dan seksi Profil Lembang.
+  * Mengimplementasikan initGalleryShowcaseCarousel() di js/app.js untuk
+    mengambil hingga 10 foto dari folder 02_Galeri Google Drive melalui
+    LembangMediaAPI.fetchGaleri(), lengkap dengan tombol Prev/Next, Jeda/Putar
+    otomatis, indikator slide, serta fallback 3 foto lokal bawaan jika folder
+    02_Galeri masih kosong atau koneksi gagal.
+
 [v1.5.2] - 2026-12-09
 --------------------------------------------------------------------------------
 - Diperbarui (Hero Image Carousel Dinamis dari Google Drive):
