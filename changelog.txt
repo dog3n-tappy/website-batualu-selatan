@@ -3,6 +3,15 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.2] - 2026-12-09
+--------------------------------------------------------------------------------
+- Diperbarui (Hero Image Carousel Dinamis dari Google Drive):
+  * Menghubungkan initHeroCarousel() di js/app.js dengan endpoint 02_Galeri
+    melalui LembangMediaAPI.fetchGaleri().
+  * Carousel Hero (background + kartu foto, badge kategori, judul, keterangan,
+    dan indikator slide) otomatis menampilkan hingga 6 foto terbaru dari folder
+    02_Galeri Google Drive, dengan fallback foto lokal saat offline/kosong.
+
 [v1.5.1] - 2026-12-09
 --------------------------------------------------------------------------------
 - Diperbarui (Identitas Visual & Logo Resmi Pemkab Tana Toraja):

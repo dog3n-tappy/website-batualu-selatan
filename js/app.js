@@ -852,10 +852,10 @@ function updateChartTheme(isDark) {
 /* ==========================================================================
    6. KONTROL HERO IMAGE CAROUSEL
    ========================================================================== */
-function initHeroCarousel() {
-  const bgSlides = document.querySelectorAll('.hero-bg-slide');
-  const cardSlides = document.querySelectorAll('.hero-card-slide');
-  const dots = document.querySelectorAll('.hero-dot');
+async function initHeroCarousel() {
+  const bgContainer = document.getElementById('heroBgCarousel');
+  const cardContainer = document.getElementById('heroCardCarousel');
+  const dotsContainer = document.getElementById('heroCarouselDots');
   const prevBtn = document.getElementById('heroPrevBtn');
   const nextBtn = document.getElementById('heroNextBtn');
   const toggleBtn = document.getElementById('toggleHeroCarouselBtn');
@@ -866,9 +866,15 @@ function initHeroCarousel() {
   const slideDesc = document.getElementById('heroSlideDesc');
   const slideCounter = document.getElementById('heroSlideCounter');
 
+  if (!cardContainer) return;
+
+  let bgSlides = document.querySelectorAll('.hero-bg-slide');
+  let cardSlides = document.querySelectorAll('.hero-card-slide');
+  let dots = document.querySelectorAll('.hero-dot');
+
   if (cardSlides.length === 0) return;
 
-  const slidesMeta = [
+  let slidesMeta = [
     {
       badge: 'Pesona Alam',
       title: 'Panorama Lembang Batualu Selatan',
@@ -891,6 +897,7 @@ function initHeroCarousel() {
   let intervalId = null;
 
   function showSlide(index) {
+    if (cardSlides.length === 0) return;
     currentIndex = (index + cardSlides.length) % cardSlides.length;
 
     bgSlides.forEach((img, idx) => {
@@ -934,6 +941,18 @@ function initHeroCarousel() {
     }
   }
 
+  function bindDotEvents() {
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const targetIdx = Number(dot.getAttribute('data-slide'));
+        if (!Number.isNaN(targetIdx)) {
+          showSlide(targetIdx);
+          if (isPlaying) startAutoSlide();
+        }
+      });
+    });
+  }
+
   if (prevBtn) {
     prevBtn.addEventListener('click', () => {
       showSlide(currentIndex - 1);
@@ -948,15 +967,7 @@ function initHeroCarousel() {
     });
   }
 
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      const targetIdx = Number(dot.getAttribute('data-slide'));
-      if (!Number.isNaN(targetIdx)) {
-        showSlide(targetIdx);
-        if (isPlaying) startAutoSlide();
-      }
-    });
-  });
+  bindDotEvents();
 
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
@@ -976,6 +987,46 @@ function initHeroCarousel() {
 
   showSlide(0);
   startAutoSlide();
+
+  // Muat foto dari folder 02_Galeri Google Drive jika tersedia
+  if (window.LembangMediaAPI) {
+    const galeriResult = await window.LembangMediaAPI.fetchGaleri();
+    const drivePhotos = (galeriResult.source === 'gas' && Array.isArray(galeriResult.items))
+      ? galeriResult.items.slice(0, 6)
+      : [];
+
+    if (drivePhotos.length > 0 && bgContainer && dotsContainer) {
+      bgContainer.innerHTML = drivePhotos.map((item, idx) => `
+        <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="hero-bg-slide absolute inset-0 w-full h-full object-cover filter brightness-[0.45] contrast-[1.08] scale-105 ${idx === 0 ? 'opacity-100' : 'opacity-0'} transition-opacity duration-700">
+      `).join('');
+
+      cardContainer.querySelectorAll('.hero-card-slide').forEach(el => el.remove());
+      const firstChild = cardContainer.firstChild;
+      drivePhotos.forEach((item, idx) => {
+        const img = document.createElement('img');
+        img.src = item.imageUrl;
+        img.alt = item.title || 'Dokumentasi Lembang Batualu Selatan';
+        img.className = `hero-card-slide absolute inset-0 w-full h-full object-cover ${idx === 0 ? 'opacity-100' : 'opacity-0'} transition-opacity duration-700`;
+        cardContainer.insertBefore(img, firstChild);
+      });
+
+      dotsContainer.innerHTML = drivePhotos.map((_, idx) => `
+        <button type="button" data-slide="${idx}" aria-label="Slide ${idx + 1}" class="hero-dot ${idx === 0 ? 'w-5 h-2 bg-emerald-400' : 'w-2 h-2 bg-white/40 hover:bg-white/70'} rounded-full transition-all"></button>
+      `).join('');
+
+      slidesMeta = drivePhotos.map(item => ({
+        badge: item.category || 'Galeri Lembang',
+        title: item.title || 'Dokumentasi Kegiatan Lembang',
+        desc: item.description || 'Dokumentasi resmi Lembang Batualu Selatan.'
+      }));
+
+      bgSlides = document.querySelectorAll('.hero-bg-slide');
+      cardSlides = document.querySelectorAll('.hero-card-slide');
+      dots = document.querySelectorAll('.hero-dot');
+      bindDotEvents();
+      showSlide(0);
+    }
+  }
 }
 
 /* ==========================================================================
