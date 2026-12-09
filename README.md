@@ -44,10 +44,3 @@ batualu-selatan-web/
 ├── .gitignore       # Berkas pengabaian Git
 └── README.md        # Dokumentasi repositori
 `
-
-## 🌐 Menjalankan secara Lokal
-
-Cukup buka berkas index.html langsung di peramban web modern (Google Chrome, Microsoft Edge, Firefox, Safari) atau gunakan ekstensi *Live Server* di VS Code.
-
----
-Dikembangkan dengan dedikasi untuk kemajuan masyarakat Lembang Batualu Selatan.
