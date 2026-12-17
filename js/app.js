@@ -427,7 +427,9 @@ function initAdministrationService() {
       const dusunSelect = document.getElementById('dusunPemohon');
       const dusun = dusunSelect ? dusunSelect.value : 'Lembang Batualu Selatan';
       const keperluan = document.getElementById('keperluanSurat').value.trim();
-      const fileInput = document.getElementById('berkasPendukung');
+      const ktpInput = document.getElementById('berkasKtp');
+      const kkInput = document.getElementById('berkasKk');
+      const lainInput = document.getElementById('berkasLain');
 
       if (!nama || !nik || !whatsapp || !jenisSurat) {
         alert('Mohon lengkapi semua bidang formulir yang diwajibkan.');
@@ -441,17 +443,35 @@ function initAdministrationService() {
 
       const cfg = window.LEMBANG_CONFIG || {};
       const maxBytes = (cfg.MAX_UPLOAD_MB || 5) * 1024 * 1024;
-      const selectedFile = fileInput && fileInput.files.length > 0 ? fileInput.files[0] : null;
+      const ktpFile = ktpInput && ktpInput.files.length > 0 ? ktpInput.files[0] : null;
+      const kkFile = kkInput && kkInput.files.length > 0 ? kkInput.files[0] : null;
+      const lainFile = lainInput && lainInput.files.length > 0 ? lainInput.files[0] : null;
 
-      if (!selectedFile) {
-        alert('Mohon unggah berkas persyaratan KTP/KK (PDF/JPG/PNG) terlebih dahulu.');
-        if (fileInput) fileInput.focus();
+      if (!ktpFile) {
+        alert('Mohon unggah Foto / Scan KTP Elektronik terlebih dahulu.');
+        if (ktpInput) ktpInput.focus();
         return;
       }
 
-      if (selectedFile.size > maxBytes) {
-        alert(`Ukuran berkas maksimal ${cfg.MAX_UPLOAD_MB || 5} MB.`);
+      if (!kkFile) {
+        alert('Mohon unggah Foto / Scan Kartu Keluarga (KK) terlebih dahulu.');
+        if (kkInput) kkInput.focus();
         return;
+      }
+
+      const selectedEntries = [
+        { label: 'KTP', display: 'KTP Elektronik', file: ktpFile },
+        { label: 'KK', display: 'Kartu Keluarga (KK)', file: kkFile }
+      ];
+      if (lainFile) {
+        selectedEntries.push({ label: 'Pendukung', display: 'Berkas Pendukung', file: lainFile });
+      }
+
+      for (const entry of selectedEntries) {
+        if (entry.file.size > maxBytes) {
+          alert(`Ukuran berkas ${entry.display} maksimal ${cfg.MAX_UPLOAD_MB || 5} MB.`);
+          return;
+        }
       }
 
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
@@ -462,12 +482,18 @@ function initAdministrationService() {
 
       const noRegistrasi = generateRegistrationNumber();
       const letterInfo = LETTER_TYPES[jenisSurat] || { judul: jenisSurat };
-      let filePayload = null;
+      const lampiranLabel = selectedEntries.map((entry) => entry.display).join(', ');
 
       try {
-        if (selectedFile) {
-          filePayload = await readFileAsBase64(selectedFile);
-        }
+        const filesPayload = await Promise.all(
+          selectedEntries.map(async (entry) => {
+            const encoded = await readFileAsBase64(entry.file);
+            return {
+              label: entry.label,
+              ...encoded
+            };
+          })
+        );
 
         let serverStatus = 'local';
         let serverMessage = 'Pratinjau surat dibuat (mode lokal — endpoint GAS belum diisi di js/config.js).';
@@ -485,7 +511,8 @@ function initAdministrationService() {
             judulSurat: letterInfo.judul,
             perihal: letterInfo.perihal || '',
             keperluan: keperluan || 'Keperluan administrasi kependudukan pemohon.',
-            file: filePayload
+            lampiranLabel,
+            files: filesPayload
           };
 
           const response = await fetch(cfg.GAS_WEBAPP_URL, {
@@ -521,7 +548,7 @@ function initAdministrationService() {
           dusun,
           noRegistrasi,
           keperluan: keperluan || 'Keperluan administrasi kependudukan pemohon.',
-          berkasName: selectedFile ? selectedFile.name : 'KTP/KK Terverifikasi Digital'
+          berkasName: lampiranLabel
         });
 
         if (letterModal) {

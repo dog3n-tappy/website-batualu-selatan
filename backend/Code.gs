@@ -109,17 +109,27 @@ function doPost(e) {
     const suratFolder = getOrCreateSubfolder_(wargaFolder, jenisFolderName);
 
     let savedFileUrl = '';
+    const savedFileUrls = [];
     const datePrefix = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd');
-    let lampiranName = 'KTP/KK Terverifikasi Digital';
-    if (payload.file && payload.file.base64 && payload.file.name) {
-      lampiranName = payload.file.name;
-      const safeFileName = datePrefix + '_' + sanitizeFileName_(payload.file.name);
-      const bytes = Utilities.base64Decode(payload.file.base64);
-      const mimeType = payload.file.mimeType || 'application/octet-stream';
+    let lampiranName = String(payload.lampiranLabel || '').trim() || 'KTP Elektronik, Kartu Keluarga (KK)';
+
+    // Simpan multi-file terpisah (KTP, KK, Pendukung) atau fallback single file
+    const incomingFiles = Array.isArray(payload.files) && payload.files.length > 0
+      ? payload.files
+      : (payload.file ? [Object.assign({ label: 'Berkas' }, payload.file)] : []);
+
+    incomingFiles.forEach(function (f) {
+      if (!f || !f.base64 || !f.name) return;
+      const labelPrefix = f.label ? sanitizeFileName_(f.label) + '_' : '';
+      const safeFileName = datePrefix + '_' + labelPrefix + sanitizeFileName_(f.name);
+      const bytes = Utilities.base64Decode(f.base64);
+      const mimeType = f.mimeType || 'application/octet-stream';
       const blob = Utilities.newBlob(bytes, mimeType, safeFileName);
       const savedFile = suratFolder.createFile(blob);
-      savedFileUrl = savedFile.getUrl();
-    }
+      const url = savedFile.getUrl();
+      savedFileUrls.push(url);
+      if (!savedFileUrl) savedFileUrl = url;
+    });
 
     // Generate & simpan file PDF Surat Resmi (A4, Times New Roman) ke folder warga
     let savedPdfUrl = '';

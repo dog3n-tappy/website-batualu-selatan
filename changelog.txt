@@ -3,6 +3,19 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.6] - 2026-12-17
+--------------------------------------------------------------------------------
+- Diperbarui (Unggah Berkas Persyaratan Terpisah - KTP, KK, Pendukung):
+  * Memecah kolom unggah berkas di index.html menjadi Foto/Scan KTP Elektronik
+    (wajib), Foto/Scan Kartu Keluarga (KK) (wajib), dan Berkas Pendukung
+    Lainnya (opsional).
+  * Memperbarui js/app.js agar menampilkan label resmi pada surat
+    ("KTP Elektronik, Kartu Keluarga (KK)...") alih-alih nama file acak,
+    serta mengirim array berkas berlabel ke backend GAS.
+  * Memperbarui backend/Code.gs untuk menyimpan setiap berkas ke Google Drive
+    dengan awalan label (YYYY-MM-DD_KTP_..., YYYY-MM-DD_KK_..., dll.) dan
+    mencantumkan label resmi pada arsip PDF surat.
+
 [v1.5.5] - 2026-12-17
 --------------------------------------------------------------------------------
 - Diperbarui (Format Surat Resmi A4 & Arsip PDF Google Drive):
