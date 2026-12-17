@@ -170,7 +170,8 @@
 
       if (!slug) {
         breadcrumbTitle.textContent = 'Artikel Tidak Ditemukan';
-        container.innerHTML = `
+        container.classList.add('handoff-enter');
+      container.innerHTML = `
           <div class="p-12 text-center space-y-4">
             <i class="fas fa-newspaper text-4xl text-slate-300"></i>
             <h1 class="text-xl font-bold text-slate-900 dark:text-white">Artikel Tidak Ditemukan</h1>
@@ -181,12 +182,17 @@
         return;
       }
 
+      if (window.LembangUIHelpers) {
+        container.innerHTML = window.LembangUIHelpers.renderArticleDetailSkeleton();
+      }
+
       const result = await window.LembangMediaAPI.fetchBeritaDetail(slug);
       const article = result.article;
 
       if (!article) {
         breadcrumbTitle.textContent = 'Artikel Tidak Ditemukan';
-        container.innerHTML = `
+        container.classList.add('handoff-enter');
+      container.innerHTML = `
           <div class="p-12 text-center space-y-4">
             <i class="fas fa-search text-4xl text-slate-300"></i>
             <h1 class="text-xl font-bold text-slate-900 dark:text-white">Berita Tidak Ditemukan</h1>
@@ -217,6 +223,7 @@
       const currentUrl = encodeURIComponent(window.location.href);
       const shareText = encodeURIComponent(`${article.judul} - ${cfg.LEMBANG_NAME}`);
 
+      container.classList.add('handoff-enter');
       container.innerHTML = `
         <div class="h-64 sm:h-96 overflow-hidden bg-slate-200 dark:bg-slate-700 relative">
           <img src="${escapeHtml(article.imageUrl || 'assets/images/hero-panorama.jpg')}" alt="${escapeHtml(article.judul)}" class="w-full h-full object-cover">

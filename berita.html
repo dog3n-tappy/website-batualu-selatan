@@ -173,10 +173,36 @@
       const filterContainer = document.getElementById('beritaFilterContainer');
       const searchInput = document.getElementById('beritaSearchInput');
 
-      grid.innerHTML = '<div class="col-span-full py-16 text-center text-slate-400 text-sm"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat daftar berita...</div>';
+      async function loadBeritaData() {
+        grid.innerHTML = window.LembangUIHelpers
+          ? window.LembangUIHelpers.renderBeritaSkeletonCards(3)
+          : '<div class="col-span-full py-16 text-center text-slate-400 text-sm">Memuat daftar berita...</div>';
 
-      const result = await window.LembangMediaAPI.fetchBeritaList();
-      const allArticles = result.items || [];
+        const result = await window.LembangMediaAPI.fetchBeritaList();
+        const existingRetryBanner = document.getElementById('beritaRetryBanner');
+        if (existingRetryBanner) existingRetryBanner.remove();
+
+        if (result.error) {
+          const banner = document.createElement('div');
+          banner.id = 'beritaRetryBanner';
+          banner.className = 'mb-6 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3';
+          banner.innerHTML = `
+            <span><i class="fas fa-wifi mr-1.5"></i>Koneksi ke server lambat. Menampilkan berita pratinjau lokal.</span>
+            <button type="button" id="beritaRetryBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition"><i class="fas fa-rotate-right mr-1"></i>Muat Ulang</button>
+          `;
+          grid.parentNode.insertBefore(banner, grid);
+          document.getElementById('beritaRetryBtn').addEventListener('click', async () => {
+            const retryRes = await loadBeritaData();
+            allArticles = retryRes.items || [];
+            renderArticles();
+          });
+        }
+
+        return result;
+      }
+
+      const result = await loadBeritaData();
+      let allArticles = result.items || [];
       let activeCategory = 'Semua';
 
       const categories = ['Semua', ...new Set(allArticles.map((a) => a.kategori || 'Umum'))];
@@ -209,7 +235,7 @@
           const slugUrl = `detail-berita.html?slug=${encodeURIComponent(item.slug)}`;
           const imgSrc = item.imageUrl || 'assets/images/hero-panorama.jpg';
           return `
-            <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col">
+            <article class="handoff-enter bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col">
               <a href="${slugUrl}" class="h-48 overflow-hidden relative block">
                 <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.judul)}" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy">
                 <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md">${escapeHtml(item.kategori || 'Berita')}</span>

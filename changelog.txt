@@ -3,6 +3,23 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.7] - 2026-12-17
+--------------------------------------------------------------------------------
+- Ditambahkan (Peningkatan User Experience & Animasi Ringan):
+  * Skeleton Handoff: Menambahkan shimmer skeleton (.skeleton-box) dan
+    transisi masuk halus (.handoff-enter) pada Berita Terbaru di index.html,
+    galeri.html, berita.html, dan detail-berita.html.
+  * Origin-Aware Menu: Animasi buka/tutup mobile drawer dari titik tombol
+    hamburger (#mobileMenuBtn) serta scrollspy menu desktop (.nav-link-active).
+  * Pratinjau Mini Berkas Upload: Thumbnail foto / ikon PDF beserta ukuran
+    file otomatis tampil di bawah input KTP, KK, dan Berkas Pendukung.
+  * Tombol Melayang Kembali ke Atas (Back to Top) yang muncul saat scroll
+    dan otomatis tersembunyi saat mencetak surat.
+  * Scroll Reveal Halus (IntersectionObserver) dengan dukungan
+    prefers-reduced-motion.
+  * Banner & tombol "Muat Ulang" pada galeri.html dan berita.html saat koneksi
+    ke server Google Apps Script lambat atau gagal.
+
 [v1.5.6] - 2026-12-17
 --------------------------------------------------------------------------------
 - Diperbarui (Unggah Berkas Persyaratan Terpisah - KTP, KK, Pendukung):

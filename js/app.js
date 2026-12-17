@@ -6,6 +6,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initThemeToggle();
   initMobileMenu();
+  initDesktopScrollSpy();
   initCounters();
   initAdministrationService();
   initLetterDirectory();
@@ -15,6 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroCarousel();
   initGalleryShowcaseCarousel();
   initHomeBeritaSection();
+  initFileUploadPreviews();
+  initBackToTopButton();
+  initScrollReveal();
 });
 
 function escapeHtml(value) {
@@ -68,29 +72,78 @@ function initThemeToggle() {
 }
 
 /* ==========================================================================
-   2. NAVIGASI RESPONSIF & MOBILE DRAWER
+   2. NAVIGASI RESPONSIF, ORIGIN-AWARE MOBILE DRAWER & DESKTOP SCROLLSPY
    ========================================================================== */
 function initMobileMenu() {
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileNav = document.getElementById('mobileNav');
   const mobileLinks = document.querySelectorAll('.mobile-nav-link');
 
-  if (mobileMenuBtn && mobileNav) {
-    mobileMenuBtn.addEventListener('click', () => {
-      const isHidden = mobileNav.classList.contains('hidden');
-      if (isHidden) {
-        mobileNav.classList.remove('hidden');
-      } else {
-        mobileNav.classList.add('hidden');
-      }
-    });
+  if (!mobileMenuBtn || !mobileNav) return;
 
-    mobileLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        mobileNav.classList.add('hidden');
-      });
+  mobileNav.classList.add('origin-aware-menu');
+
+  function openMenu() {
+    const btnRect = mobileMenuBtn.getBoundingClientRect();
+    const originX = Math.round(btnRect.left + btnRect.width / 2);
+    mobileNav.style.transformOrigin = `${originX}px top`;
+    mobileNav.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      mobileNav.classList.add('is-open');
     });
   }
+
+  function closeMenu() {
+    mobileNav.classList.remove('is-open');
+    setTimeout(() => {
+      if (!mobileNav.classList.contains('is-open')) {
+        mobileNav.classList.add('hidden');
+      }
+    }, 220);
+  }
+
+  mobileMenuBtn.addEventListener('click', () => {
+    if (mobileNav.classList.contains('hidden')) {
+      openMenu();
+    } else {
+      closeMenu();
+    }
+  });
+
+  mobileLinks.forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+}
+
+function initDesktopScrollSpy() {
+  const navLinks = Array.from(document.querySelectorAll('header nav a[href^="#"]'));
+  if (navLinks.length === 0) return;
+
+  const sectionPairs = navLinks
+    .map(link => {
+      const id = link.getAttribute('href').slice(1);
+      const section = id ? document.getElementById(id) : null;
+      return section ? { link, section } : null;
+    })
+    .filter(Boolean);
+
+  if (sectionPairs.length === 0) return;
+
+  function updateActiveNav() {
+    const scrollPos = window.scrollY + 140;
+    let currentPair = sectionPairs[0];
+    for (const pair of sectionPairs) {
+      if (pair.section.offsetTop <= scrollPos) {
+        currentPair = pair;
+      }
+    }
+    sectionPairs.forEach(({ link }) => {
+      link.classList.toggle('nav-link-active', link === currentPair.link);
+    });
+  }
+
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  updateActiveNav();
 }
 
 function initSmoothScroll() {
@@ -1053,18 +1106,69 @@ async function initHeroCarousel() {
 }
 
 /* ==========================================================================
-   8. BERITA TERBARU DI HALAMAN UTAMA (DINAMIS DARI GAS / FALLBACK)
+   8. BERITA TERBARU & SKELETON HANDOFF HELPERS
    ========================================================================== */
+window.LembangUIHelpers = {
+  renderBeritaSkeletonCards(count = 3) {
+    return Array.from({ length: count }).map(() => `
+      <div class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md flex flex-col">
+        <div class="h-48 skeleton-box"></div>
+        <div class="p-5 space-y-3 flex-1">
+          <div class="h-3 w-28 rounded skeleton-box"></div>
+          <div class="h-5 w-full rounded skeleton-box"></div>
+          <div class="h-4 w-5/6 rounded skeleton-box"></div>
+          <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700 flex justify-between">
+            <div class="h-3 w-24 rounded skeleton-box"></div>
+            <div class="h-3 w-20 rounded skeleton-box"></div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  },
+  renderGaleriSkeletonCards(count = 6) {
+    return Array.from({ length: count }).map(() => `
+      <div class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col">
+        <div class="h-56 skeleton-box"></div>
+        <div class="p-4 space-y-2.5">
+          <div class="h-4 w-3/4 rounded skeleton-box"></div>
+          <div class="h-3 w-full rounded skeleton-box"></div>
+          <div class="h-3 w-24 rounded skeleton-box mt-2"></div>
+        </div>
+      </div>
+    `).join('');
+  },
+  renderArticleDetailSkeleton() {
+    return `
+      <div class="h-64 sm:h-96 skeleton-box"></div>
+      <div class="p-6 sm:p-10 space-y-4">
+        <div class="flex gap-4">
+          <div class="h-3 w-28 rounded skeleton-box"></div>
+          <div class="h-3 w-32 rounded skeleton-box"></div>
+        </div>
+        <div class="h-8 w-4/5 rounded skeleton-box"></div>
+        <div class="space-y-2.5 pt-4">
+          <div class="h-4 w-full rounded skeleton-box"></div>
+          <div class="h-4 w-full rounded skeleton-box"></div>
+          <div class="h-4 w-5/6 rounded skeleton-box"></div>
+          <div class="h-4 w-2/3 rounded skeleton-box"></div>
+        </div>
+      </div>
+    `;
+  }
+};
+
 async function initHomeBeritaSection() {
   const container = document.getElementById('homeBeritaGrid');
   if (!container || !window.LembangMediaAPI) return;
+
+  container.innerHTML = window.LembangUIHelpers.renderBeritaSkeletonCards(2);
 
   const result = await window.LembangMediaAPI.fetchBeritaList();
   const articles = (result.items || []).slice(0, 2);
 
   if (articles.length === 0) {
     container.innerHTML = `
-      <div class="md:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-700 text-sm text-slate-500">
+      <div class="md:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-700 text-sm text-slate-500 handoff-enter">
         Belum ada berita terbaru yang dipublikasikan.
       </div>
     `;
@@ -1079,7 +1183,7 @@ async function initHomeBeritaSection() {
       : 'bg-emerald-600';
 
     return `
-      <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col">
+      <article class="handoff-enter bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col">
         <a href="${slugUrl}" class="h-48 overflow-hidden relative block">
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.judul)}" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy">
           <span class="absolute top-3 left-3 ${badgeColor} text-white text-[11px] font-bold px-2.5 py-1 rounded-md">${escapeHtml(item.kategori || 'Berita')}</span>
@@ -1270,4 +1374,132 @@ async function initGalleryShowcaseCarousel() {
       showSlide(0);
     }
   }
+}
+
+/* ==========================================================================
+   10. PRATINJAU MINI BERKAS UPLOAD (KTP, KK, PENDUKUNG)
+   ========================================================================== */
+function initFileUploadPreviews() {
+  const mappings = [
+    { inputId: 'berkasKtp', previewId: 'previewBerkasKtp' },
+    { inputId: 'berkasKk', previewId: 'previewBerkasKk' },
+    { inputId: 'berkasLain', previewId: 'previewBerkasLain' }
+  ];
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  mappings.forEach(({ inputId, previewId }) => {
+    const inputEl = document.getElementById(inputId);
+    const previewEl = document.getElementById(previewId);
+    if (!inputEl || !previewEl) return;
+
+    inputEl.addEventListener('change', () => {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) {
+        previewEl.classList.add('hidden');
+        previewEl.innerHTML = '';
+        return;
+      }
+
+      const sizeText = formatFileSize(file.size);
+      const isImage = file.type && file.type.startsWith('image/');
+
+      if (isImage) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          previewEl.classList.remove('hidden');
+          previewEl.innerHTML = `
+            <div class="handoff-enter flex items-center gap-3 p-2 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+              <img src="${ev.target.result}" alt="Pratinjau berkas" class="w-12 h-12 rounded-lg object-cover border border-slate-300 dark:border-slate-600 shrink-0">
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(file.name)}</p>
+                <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium"><i class="fas fa-check-circle mr-1"></i>Siap diunggah (${escapeHtml(sizeText)})</p>
+              </div>
+            </div>
+          `;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        previewEl.classList.remove('hidden');
+        previewEl.innerHTML = `
+          <div class="handoff-enter flex items-center gap-3 p-2 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+            <div class="w-12 h-12 rounded-lg bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+              <i class="fas fa-file-pdf text-xl"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(file.name)}</p>
+              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium"><i class="fas fa-check-circle mr-1"></i>Dokumen siap (${escapeHtml(sizeText)})</p>
+            </div>
+          </div>
+        `;
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   11. TOMBOL MELAYANG KEMBALI KE ATAS (BACK TO TOP)
+   ========================================================================== */
+function initBackToTopButton() {
+  if (document.getElementById('backToTopBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'backToTopBtn';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Kembali ke Atas');
+  btn.className = 'fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/30 flex items-center justify-center opacity-0 translate-y-3 pointer-events-none focus:outline-none';
+  btn.innerHTML = '<i class="fas fa-arrow-up text-sm"></i>';
+  document.body.appendChild(btn);
+
+  function toggleVisibility() {
+    if (window.scrollY > 420) {
+      btn.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      btn.classList.add('opacity-100', 'translate-y-0');
+    } else {
+      btn.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      btn.classList.remove('opacity-100', 'translate-y-0');
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  window.addEventListener('scroll', toggleVisibility, { passive: true });
+  toggleVisibility();
+}
+
+/* ==========================================================================
+   12. SCROLL REVEAL HALUS (INTERSECTION OBSERVER)
+   ========================================================================== */
+function initScrollReveal() {
+  const targets = document.querySelectorAll('main section:not(#beranda), .stat-card');
+  if (targets.length === 0) return;
+
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-revealed');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  targets.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      el.classList.add('scroll-reveal', 'is-revealed');
+    } else {
+      el.classList.add('scroll-reveal');
+      observer.observe(el);
+    }
+  });
 }

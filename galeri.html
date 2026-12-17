@@ -207,10 +207,36 @@
       const lightboxPrev = document.getElementById('lightboxPrev');
       const lightboxNext = document.getElementById('lightboxNext');
 
-      grid.innerHTML = '<div class="col-span-full py-16 text-center text-slate-400 text-sm"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat dokumentasi galeri...</div>';
+      async function loadGaleriData() {
+        grid.innerHTML = window.LembangUIHelpers
+          ? window.LembangUIHelpers.renderGaleriSkeletonCards(6)
+          : '<div class="col-span-full py-16 text-center text-slate-400 text-sm">Memuat dokumentasi galeri...</div>';
 
-      const result = await window.LembangMediaAPI.fetchGaleri();
-      const allItems = result.items || [];
+        const result = await window.LembangMediaAPI.fetchGaleri();
+        const existingRetryBanner = document.getElementById('galeriRetryBanner');
+        if (existingRetryBanner) existingRetryBanner.remove();
+
+        if (result.error) {
+          const banner = document.createElement('div');
+          banner.id = 'galeriRetryBanner';
+          banner.className = 'mb-6 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3';
+          banner.innerHTML = `
+            <span><i class="fas fa-wifi mr-1.5"></i>Koneksi ke server lambat. Menampilkan foto pratinjau lokal.</span>
+            <button type="button" id="galeriRetryBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition"><i class="fas fa-rotate-right mr-1"></i>Muat Ulang</button>
+          `;
+          grid.parentNode.insertBefore(banner, grid);
+          document.getElementById('galeriRetryBtn').addEventListener('click', async () => {
+            const retryRes = await loadGaleriData();
+            allItems = retryRes.items || [];
+            renderGallery();
+          });
+        }
+
+        return result;
+      }
+
+      const result = await loadGaleriData();
+      let allItems = result.items || [];
       let filteredItems = allItems;
       let activeCategory = 'Semua';
       let currentLightboxIdx = 0;
@@ -239,7 +265,7 @@
         }
 
         grid.innerHTML = filteredItems.map((item, idx) => `
-          <article class="group bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col" data-idx="${idx}">
+          <article class="handoff-enter group bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col" data-idx="${idx}">
             <div class="relative h-56 overflow-hidden bg-slate-200 dark:bg-slate-700">
               <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
