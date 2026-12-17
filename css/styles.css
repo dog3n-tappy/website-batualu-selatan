@@ -59,41 +59,76 @@ body {
 }
 
 /* ==========================================================================
-   ATURAN CETAK (PRINT STYLESHEET) UNTUK SURAT RESMI
+   ATURAN CETAK (PRINT STYLESHEET) UNTUK SURAT RESMI A4
    ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.letter-paper {
+  font-family: 'Times New Roman', Times, serif !important;
+}
+
+.letter-paper * {
+  font-family: 'Times New Roman', Times, serif !important;
+}
+
 @media print {
-  /* Sembunyikan semua elemen kecuali modal pratinjau surat */
-  body * {
-    visibility: hidden;
+  html,
+  body {
+    width: 210mm;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
   }
-  
-  #letterModal,
-  #letterModal #printableArea,
-  #letterModal #printableArea * {
-    visibility: visible;
+
+  /* Sembunyikan seluruh elemen halaman selain modal surat agar tidak muncul halaman kosong */
+  body > *:not(#letterModal) {
+    display: none !important;
   }
 
   #letterModal {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: white !important;
-    color: black !important;
+    position: static !important;
+    display: block !important;
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  #letterModal > div {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
 
   #printableArea {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 20mm;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 18mm 22mm !important;
     box-shadow: none !important;
     border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Times New Roman', Times, serif !important;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
-  /* Sembunyikan tombol aksi pada saat cetak */
+  /* Sembunyikan tombol aksi & footer modal pada saat cetak */
   .no-print {
     display: none !important;
   }

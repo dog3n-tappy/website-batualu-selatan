@@ -483,6 +483,7 @@ function initAdministrationService() {
             dusun,
             jenisSurat,
             judulSurat: letterInfo.judul,
+            perihal: letterInfo.perihal || '',
             keperluan: keperluan || 'Keperluan administrasi kependudukan pemohon.',
             file: filePayload
           };
@@ -576,90 +577,78 @@ function generateLetterPreview(data) {
     perihal: 'Menerangkan kelengkapan data administrasi kependudukan di wilayah Lembang Batualu Selatan.'
   };
 
-  const randomNum = Math.floor(100 + Math.random() * 900);
-  const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-  const romanMonth = romanMonths[today.getMonth()];
-  const nomorSurat = `${letterInfo.code} / ${randomNum} / LBS / ${romanMonth} / ${today.getFullYear()}`;
   const domisiliText = data.dusun && data.dusun !== 'Lembang Batualu Selatan'
     ? `${data.dusun}, Lembang Batualu Selatan, Kec. Sangalla Selatan, Tana Toraja`
     : 'Lembang Batualu Selatan, Kec. Sangalla Selatan, Tana Toraja';
 
   previewContainer.innerHTML = `
-    <div class="border-b-4 border-double border-slate-900 pb-3 mb-6 text-center text-slate-900">
-      <div class="flex items-center justify-center gap-4 mb-2">
-        <div class="w-16 h-16 flex items-center justify-center shrink-0">
-          <img src="assets/images/logo-tana-toraja.png" alt="Logo Kabupaten Tana Toraja" class="w-full h-full object-contain">
-        </div>
-        <div>
-          <h4 class="text-xs uppercase tracking-widest font-semibold text-slate-700">Pemerintah Kabupaten Tana Toraja</h4>
-          <h4 class="text-xs uppercase tracking-widest font-semibold text-slate-700">Kecamatan Sangalla Selatan</h4>
-          <h2 class="text-xl md:text-2xl font-extrabold uppercase tracking-wide text-emerald-950">Pemerintah Lembang Batualu Selatan</h2>
-          <p class="text-[11px] text-slate-600">Alamat: Jl. Poros Batualu - Sangalla, Kode Pos 91881 | Surel: batualuselatan@tanatorajakab.go.id</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="text-center mb-6">
-      <h3 class="text-lg font-bold underline uppercase tracking-wide text-slate-900">${escapeHtml(letterInfo.judul)}</h3>
-      <p class="text-xs text-slate-700 mt-1 font-mono">Nomor: ${escapeHtml(nomorSurat)}</p>
-    </div>
-
-    <div class="text-slate-800 text-sm leading-relaxed space-y-4 mb-8">
-      <p>Yang bertanda tangan di bawah ini, Kepala Lembang Batualu Selatan, Kecamatan Sangalla Selatan, Kabupaten Tana Toraja, dengan ini menerangkan bahwa:</p>
-      
-      <div class="ml-4 pl-4 border-l-2 border-emerald-600 space-y-1.5 py-1 text-xs md:text-sm">
-        <div class="grid grid-cols-3">
-          <span class="font-semibold text-slate-700">Nama Lengkap</span>
-          <span class="col-span-2 font-bold uppercase">: ${escapeHtml(data.nama)}</span>
-        </div>
-        <div class="grid grid-cols-3">
-          <span class="font-semibold text-slate-700">NIK</span>
-          <span class="col-span-2 font-mono">: ${escapeHtml(data.nik)}</span>
-        </div>
-        <div class="grid grid-cols-3">
-          <span class="font-semibold text-slate-700">Nomor WhatsApp</span>
-          <span class="col-span-2">: ${escapeHtml(data.whatsapp)}</span>
-        </div>
-        <div class="grid grid-cols-3">
-          <span class="font-semibold text-slate-700">Domisili</span>
-          <span class="col-span-2">: ${escapeHtml(domisiliText)}</span>
-        </div>
-        <div class="grid grid-cols-3">
-          <span class="font-semibold text-slate-700">Lampiran Berkas</span>
-          <span class="col-span-2 italic text-emerald-700">: ${escapeHtml(data.berkasName)} (Terunggah Digital)</span>
+    <div style="font-family: 'Times New Roman', Times, serif;">
+      <div class="border-b-4 border-double border-slate-900 pb-3 mb-6 text-center text-slate-900">
+        <div class="flex items-center justify-center gap-4 mb-2">
+          <div class="w-16 h-16 flex items-center justify-center shrink-0">
+            <img src="assets/images/logo-tana-toraja.png" alt="Logo Kabupaten Tana Toraja" class="w-full h-full object-contain">
+          </div>
+          <div>
+            <h4 class="text-xs uppercase tracking-widest font-semibold text-slate-800">Pemerintah Kabupaten Tana Toraja</h4>
+            <h4 class="text-xs uppercase tracking-widest font-semibold text-slate-800">Kecamatan Sangalla Selatan</h4>
+            <h2 class="text-xl md:text-2xl font-bold uppercase tracking-wide text-slate-950">Pemerintah Lembang Batualu Selatan</h2>
+            <p class="text-[11px] text-slate-700">Alamat: Jl. Poros Batualu - Sangalla, Kode Pos 91881 | Surel: batualuselatan@tanatorajakab.go.id</p>
+          </div>
         </div>
       </div>
 
-      <p class="text-xs md:text-sm">${escapeHtml(letterInfo.perihal)}</p>
-      <p class="text-xs md:text-sm"><span class="font-semibold">Maksud / Keperluan:</span> ${escapeHtml(data.keperluan)}</p>
-      
-      <p class="text-xs md:text-sm">Demikian surat keterangan ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya oleh pihak berkepentingan.</p>
-    </div>
-
-    <div class="grid grid-cols-2 text-xs md:text-sm text-slate-800 pt-4">
-      <div class="text-center flex flex-col items-center">
-        <p class="font-semibold mb-2">Validasi Digital</p>
-        <div class="w-20 h-20 border border-dashed border-slate-300 rounded flex items-center justify-center bg-slate-50">
-          <i class="fas fa-qrcode text-3xl text-slate-600"></i>
-        </div>
-        <p class="mt-2 text-[10px] text-slate-500 font-mono">ID: LBS-AUTOSIGN-${escapeHtml(data.nik.slice(-4))}</p>
+      <div class="text-center mb-6">
+        <h3 class="text-lg font-bold underline uppercase tracking-wide text-slate-900">${escapeHtml(letterInfo.judul)}</h3>
+        <p class="text-sm text-slate-800 mt-1">Nomor: ........................................</p>
       </div>
 
-      <div class="text-center flex flex-col items-center justify-between">
-        <div>
-          <p>Batualu Selatan, ${escapeHtml(dateFormatted)}</p>
-          <p class="font-semibold">Kepala Lembang Batualu Selatan</p>
-        </div>
-
-        <div class="my-2">
-          <div class="w-20 h-20 rounded-full border-2 border-emerald-700 border-dashed text-emerald-700 flex items-center justify-center text-[9px] uppercase font-bold text-center rotate-[-10deg] opacity-80">
-            Pemerintah Lembang<br>Batualu Selatan
+      <div class="text-slate-900 text-sm leading-relaxed space-y-4 mb-8">
+        <p>Yang bertanda tangan di bawah ini, Kepala Lembang Batualu Selatan, Kecamatan Sangalla Selatan, Kabupaten Tana Toraja, dengan ini menerangkan bahwa:</p>
+        
+        <div class="ml-6 space-y-1.5 py-1 text-sm">
+          <div class="grid grid-cols-3">
+            <span class="font-semibold text-slate-800">Nama Lengkap</span>
+            <span class="col-span-2 font-bold uppercase">: ${escapeHtml(data.nama)}</span>
+          </div>
+          <div class="grid grid-cols-3">
+            <span class="font-semibold text-slate-800">NIK</span>
+            <span class="col-span-2">: ${escapeHtml(data.nik)}</span>
+          </div>
+          <div class="grid grid-cols-3">
+            <span class="font-semibold text-slate-800">Nomor WhatsApp</span>
+            <span class="col-span-2">: ${escapeHtml(data.whatsapp)}</span>
+          </div>
+          <div class="grid grid-cols-3">
+            <span class="font-semibold text-slate-800">Domisili</span>
+            <span class="col-span-2">: ${escapeHtml(domisiliText)}</span>
+          </div>
+          <div class="grid grid-cols-3">
+            <span class="font-semibold text-slate-800">Lampiran Berkas</span>
+            <span class="col-span-2 italic">: ${escapeHtml(data.berkasName)}</span>
           </div>
         </div>
 
-        <div>
-          <p class="font-bold underline uppercase">Pradyan Rizky Londong Allo</p>
-          <p class="text-[11px] text-slate-600">NIP. 19780512 200502 2 004</p>
+        <p class="text-sm">${escapeHtml(letterInfo.perihal)}</p>
+        <p class="text-sm"><span class="font-semibold">Maksud / Keperluan:</span> ${escapeHtml(data.keperluan)}</p>
+        
+        <p class="text-sm">Demikian surat keterangan ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya oleh pihak berkepentingan.</p>
+      </div>
+
+      <div class="grid grid-cols-2 text-sm text-slate-900 pt-4">
+        <div></div>
+
+        <div class="text-center flex flex-col items-center justify-between">
+          <div>
+            <p>Batualu Selatan, ${escapeHtml(dateFormatted)}</p>
+            <p class="font-semibold">Kepala Lembang Batualu Selatan</p>
+          </div>
+
+          <div class="h-24"></div>
+
+          <div>
+            <p class="font-bold underline uppercase">Pradyan Rizky Londong Allo</p>
+            <p class="text-xs text-slate-700">NIP. 19780512 200502 2 004</p>
+          </div>
         </div>
       </div>
     </div>

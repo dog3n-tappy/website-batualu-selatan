@@ -3,6 +3,20 @@ CHANGELOG - WEBSITE RESMI LEMBANG BATUALU SELATAN, TANA TORAJA
 Repositori: https://github.com/dog3n-tappy/website-batualu-selatan
 ================================================================================
 
+[v1.5.5] - 2026-12-17
+--------------------------------------------------------------------------------
+- Diperbarui (Format Surat Resmi A4 & Arsip PDF Google Drive):
+  * Mengubah font surat menjadi Times New Roman pada pratinjau dan cetak.
+  * Mengosongkan nomor surat, menghapus blok Validasi Digital (QR) dan
+    watermark stempel Kepala Lembang agar siap tanda tangan & stempel fisik.
+  * Memperbaiki bug cetak 19 halaman dengan memindahkan #letterModal keluar
+    dari <main> dan menerapkan @page { size: A4 portrait; margin: 0; } serta
+    display: none !important untuk elemen selain surat (menghilangkan juga
+    header/footer bawaan browser seperti URL, judul tab, tanggal, dan halaman).
+  * Menambahkan pembuatan file PDF surat resmi otomatis di backend/Code.gs
+    (createLetterPdfInFolder_) sehingga setiap pengajuan langsung tersimpan
+    sebagai PDF siap cetak di 01_Persuratan / [NIK] - [Nama] / [Jenis Surat].
+
 [v1.5.4] - 2026-12-09
 --------------------------------------------------------------------------------
 - Diperbarui (Validasi Formulir Layanan Mandiri):

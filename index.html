@@ -1252,42 +1252,6 @@
     </section>
 
     <!-- ======================================================================
-         MODAL PRATINJAU LEMBAR SURAT RESMI CETAK (POP-UP)
-         ====================================================================== -->
-    <div id="letterModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
-      <div class="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden my-8">
-        
-        <!-- Header Bar Modal (No-Print) -->
-        <div class="no-print bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i class="fas fa-file-invoice text-emerald-400"></i>
-            <h4 class="font-bold text-sm">Pratinjau Surat Resmi Lembang Batualu Selatan</h4>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="printLetterBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-2 transition shadow">
-              <i class="fas fa-print"></i> Cetak / Simpan PDF
-            </button>
-            <button id="closeLetterModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm transition">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Area Kertas Cetak Surat (Letter Printable Area) -->
-        <div id="printableArea" class="p-8 sm:p-12 text-slate-900 bg-white min-h-[500px]">
-          <!-- Konten di-generate secara dinamis oleh js/app.js -->
-        </div>
-
-        <!-- Footer Modal (No-Print) -->
-        <div class="no-print bg-slate-100 border-t border-slate-200 px-6 py-3 flex items-center justify-between text-xs text-slate-500">
-          <span>* Lembar ini memiliki validasi nomor registrasi resmi dari database Lembang Batualu Selatan.</span>
-          <span class="font-semibold text-emerald-700">Format Resmi Standar Pemkab Tana Toraja</span>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ======================================================================
          SEKSI 4: TRANSPARANSI ANGGARAN APBD DESA 2026
          ====================================================================== -->
     <section id="apbd" class="py-16 md:py-24 bg-slate-100/70 dark:bg-slate-950/50 border-t border-slate-200 dark:border-slate-800">
@@ -1538,6 +1502,42 @@
       </div>
     </div>
   </footer>
+
+  <!-- ======================================================================
+       MODAL PRATINJAU LEMBAR SURAT RESMI CETAK (POP-UP, A4)
+       ====================================================================== -->
+  <div id="letterModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden my-8">
+      
+      <!-- Header Bar Modal (No-Print) -->
+      <div class="no-print bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-file-invoice text-emerald-400"></i>
+          <h4 class="font-bold text-sm">Pratinjau Surat Resmi Lembang Batualu Selatan (A4)</h4>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="printLetterBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-2 transition shadow">
+            <i class="fas fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button id="closeLetterModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm transition">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Kertas Cetak Surat (Letter Printable Area) -->
+      <div id="printableArea" class="letter-paper p-8 sm:p-12 text-slate-900 bg-white">
+        <!-- Konten di-generate secara dinamis oleh js/app.js -->
+      </div>
+
+      <!-- Footer Modal (No-Print) -->
+      <div class="no-print bg-slate-100 border-t border-slate-200 px-6 py-3 flex items-center justify-between text-xs text-slate-500">
+        <span>* Format Kertas A4 (Times New Roman) siap cetak &amp; arsip PDF tersimpan otomatis di Google Drive.</span>
+        <span class="font-semibold text-emerald-700">Standar Pemkab Tana Toraja</span>
+      </div>
+
+    </div>
+  </div>
 
   <!-- Konfigurasi & Script Aplikasi -->
   <script src="js/config.js"></script>

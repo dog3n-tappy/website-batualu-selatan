@@ -91,6 +91,8 @@ function doPost(e) {
     const dusun = String(payload.dusun || lembangName).trim();
     const jenisSurat = String(payload.jenisSurat || 'Lainnya').trim();
     const judulSurat = String(payload.judulSurat || jenisSurat).trim();
+    const perihal = String(payload.perihal || 'Menerangkan kelengkapan data administrasi kependudukan di wilayah Lembang Batualu Selatan.').trim();
+    const keperluan = String(payload.keperluan || 'Keperluan administrasi kependudukan pemohon.').trim();
     const noRegistrasi = String(payload.noRegistrasi || generateNoReg_()).trim();
 
     if (!nik || !nama || !whatsapp || !jenisSurat) {
@@ -107,14 +109,37 @@ function doPost(e) {
     const suratFolder = getOrCreateSubfolder_(wargaFolder, jenisFolderName);
 
     let savedFileUrl = '';
+    const datePrefix = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd');
+    let lampiranName = 'KTP/KK Terverifikasi Digital';
     if (payload.file && payload.file.base64 && payload.file.name) {
-      const datePrefix = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd');
+      lampiranName = payload.file.name;
       const safeFileName = datePrefix + '_' + sanitizeFileName_(payload.file.name);
       const bytes = Utilities.base64Decode(payload.file.base64);
       const mimeType = payload.file.mimeType || 'application/octet-stream';
       const blob = Utilities.newBlob(bytes, mimeType, safeFileName);
       const savedFile = suratFolder.createFile(blob);
       savedFileUrl = savedFile.getUrl();
+    }
+
+    // Generate & simpan file PDF Surat Resmi (A4, Times New Roman) ke folder warga
+    let savedPdfUrl = '';
+    try {
+      const pdfFile = createLetterPdfInFolder_(suratFolder, {
+        datePrefix: datePrefix,
+        lembangName: lembangName,
+        nik: nik,
+        nama: nama,
+        whatsapp: whatsapp,
+        dusun: dusun,
+        jenisSurat: jenisSurat,
+        judulSurat: judulSurat,
+        perihal: perihal,
+        keperluan: keperluan,
+        lampiranName: lampiranName
+      });
+      savedPdfUrl = pdfFile.getUrl();
+    } catch (pdfErr) {
+      Logger.log('Gagal membuat PDF surat: ' + pdfErr.message);
     }
 
     // Catat ke Google Sheet Master Monitoring_Persuratan_[NamaLembang]
@@ -158,7 +183,8 @@ function doPost(e) {
       noRegistrasi: noRegistrasi,
       folderUrl: suratFolder.getUrl(),
       fileUrl: savedFileUrl,
-      message: 'Permohonan dan berkas berhasil disimpan ke sistem Lembang Digital.'
+      pdfUrl: savedPdfUrl,
+      message: 'Permohonan, berkas, dan arsip PDF surat berhasil disimpan ke sistem Lembang Digital.'
     });
   } catch (err) {
     return jsonResponse_({ status: 'error', message: err.message || String(err) });
@@ -445,4 +471,110 @@ function jsonResponse_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ============================================================================
+ * PEMBUATAN ARSIP PDF SURAT RESMI (A4, TIMES NEW ROMAN)
+ * ============================================================================ */
+
+function createLetterPdfInFolder_(suratFolder, data) {
+  var tanggalIndo = formatTanggalIndo_(new Date());
+  var domisiliText = (data.dusun && data.dusun !== data.lembangName)
+    ? data.dusun + ', Lembang Batualu Selatan, Kec. Sangalla Selatan, Tana Toraja'
+    : 'Lembang Batualu Selatan, Kec. Sangalla Selatan, Tana Toraja';
+  var logoDataUri = getLogoDataUri_();
+  var logoImgTag = logoDataUri
+    ? '<img src="' + logoDataUri + '" style="width:64px;height:64px;object-fit:contain;">'
+    : '';
+
+  var html =
+    '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<style>' +
+    '@page { size: A4 portrait; margin: 18mm 22mm; }' +
+    'body { font-family: "Times New Roman", Times, serif; color: #0f172a; font-size: 12pt; line-height: 1.5; margin: 0; padding: 0; }' +
+    '.kop { border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 18px; }' +
+    '.kop-table { width: 100%; border-collapse: collapse; }' +
+    '.kop-logo { width: 76px; text-align: center; vertical-align: middle; }' +
+    '.kop-text { text-align: center; vertical-align: middle; }' +
+    '.kop-text h4 { margin: 0; font-size: 11pt; font-weight: normal; letter-spacing: 1px; text-transform: uppercase; }' +
+    '.kop-text h2 { margin: 2px 0; font-size: 15pt; font-weight: bold; text-transform: uppercase; }' +
+    '.kop-text p { margin: 0; font-size: 9pt; color: #334155; }' +
+    '.judul { text-align: center; margin-bottom: 18px; }' +
+    '.judul h3 { margin: 0; font-size: 13pt; font-weight: bold; text-decoration: underline; text-transform: uppercase; }' +
+    '.judul p { margin: 4px 0 0 0; font-size: 11pt; }' +
+    '.data-table { width: 100%; border-collapse: collapse; margin: 12px 0 16px 24px; }' +
+    '.data-table td { padding: 3px 4px; vertical-align: top; font-size: 11.5pt; }' +
+    '.label-col { width: 165px; font-weight: bold; }' +
+    '.sep-col { width: 14px; }' +
+    '.ttd-table { width: 100%; border-collapse: collapse; margin-top: 28px; }' +
+    '.ttd-right { width: 50%; text-align: center; vertical-align: top; font-size: 11.5pt; }' +
+    '</style></head><body>' +
+    '<div class="kop"><table class="kop-table"><tr>' +
+    '<td class="kop-logo">' + logoImgTag + '</td>' +
+    '<td class="kop-text">' +
+    '<h4>Pemerintah Kabupaten Tana Toraja</h4>' +
+    '<h4>Kecamatan Sangalla Selatan</h4>' +
+    '<h2>Pemerintah Lembang Batualu Selatan</h2>' +
+    '<p>Alamat: Jl. Poros Batualu - Sangalla, Kode Pos 91881 | Surel: batualuselatan@tanatorajakab.go.id</p>' +
+    '</td></tr></table></div>' +
+    '<div class="judul">' +
+    '<h3>' + escapeHtmlGas_(data.judulSurat) + '</h3>' +
+    '<p>Nomor: ........................................</p>' +
+    '</div>' +
+    '<p>Yang bertanda tangan di bawah ini, Kepala Lembang Batualu Selatan, Kecamatan Sangalla Selatan, Kabupaten Tana Toraja, dengan ini menerangkan bahwa:</p>' +
+    '<table class="data-table">' +
+    '<tr><td class="label-col">Nama Lengkap</td><td class="sep-col">:</td><td><strong style="text-transform:uppercase;">' + escapeHtmlGas_(data.nama) + '</strong></td></tr>' +
+    '<tr><td class="label-col">NIK</td><td class="sep-col">:</td><td>' + escapeHtmlGas_(data.nik) + '</td></tr>' +
+    '<tr><td class="label-col">Nomor WhatsApp</td><td class="sep-col">:</td><td>' + escapeHtmlGas_(data.whatsapp) + '</td></tr>' +
+    '<tr><td class="label-col">Domisili</td><td class="sep-col">:</td><td>' + escapeHtmlGas_(domisiliText) + '</td></tr>' +
+    '<tr><td class="label-col">Lampiran Berkas</td><td class="sep-col">:</td><td><em>' + escapeHtmlGas_(data.lampiranName) + '</em></td></tr>' +
+    '</table>' +
+    '<p>' + escapeHtmlGas_(data.perihal) + '</p>' +
+    '<p><strong>Maksud / Keperluan:</strong> ' + escapeHtmlGas_(data.keperluan) + '</p>' +
+    '<p>Demikian surat keterangan ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya oleh pihak berkepentingan.</p>' +
+    '<table class="ttd-table"><tr>' +
+    '<td style="width:50%;"></td>' +
+    '<td class="ttd-right">' +
+    '<p style="margin:0;">Batualu Selatan, ' + escapeHtmlGas_(tanggalIndo) + '</p>' +
+    '<p style="margin:2px 0 0 0;font-weight:bold;">Kepala Lembang Batualu Selatan</p>' +
+    '<div style="height:76px;"></div>' +
+    '<p style="margin:0;font-weight:bold;text-decoration:underline;text-transform:uppercase;">Pradyan Rizky Londong Allo</p>' +
+    '<p style="margin:2px 0 0 0;font-size:10.5pt;">NIP. 19780512 200502 2 004</p>' +
+    '</td></tr></table>' +
+    '</body></html>';
+
+  var pdfBlob = HtmlService.createHtmlOutput(html)
+    .getAs('application/pdf')
+    .setName(data.datePrefix + '_Surat_' + sanitizeFileName_(data.jenisSurat) + '_' + sanitizeFileName_(data.nama) + '.pdf');
+
+  return suratFolder.createFile(pdfBlob);
+}
+
+function getLogoDataUri_() {
+  try {
+    var logoUrl = 'https://dog3n-tappy.github.io/website-batualu-selatan/assets/images/logo-tana-toraja.png';
+    var resp = UrlFetchApp.fetch(logoUrl, { muteHttpExceptions: true });
+    if (resp.getResponseCode() === 200) {
+      var b64 = Utilities.base64Encode(resp.getContent());
+      return 'data:image/png;base64,' + b64;
+    }
+  } catch (ignore) {}
+  return '';
+}
+
+function formatTanggalIndo_(dateObj) {
+  var bulan = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+  return dateObj.getDate() + ' ' + bulan[dateObj.getMonth()] + ' ' + dateObj.getFullYear();
+}
+
+function escapeHtmlGas_(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
